@@ -1,10 +1,10 @@
-In this article we look at the minimum tasks required to get an access token from Azure Active Directory (AD) and call the unified API. We use code from the [Office 365 Ruby Connect sample using unified API](https://github.com/OfficeDev/O365-Ruby-Unified-API-Connect) to explain the main concepts that you have to implement in your app.
+In this article we look at the minimum tasks required to get an access token from Azure Active Directory (AD) and call Microsoft Graph. We use code from the [Office 365 Ruby Connect sample using Microsoft Graph](https://github.com/OfficeDev/O365-Ruby-Microsoft-Graph-Connect) to explain the main concepts that you have to implement in your app.
 
-![Office 365 Ruby Connect sample screenshot](https://raw.githubusercontent.com/OfficeDev/O365-Ruby-Unified-API-Connect/master/readme-images/O365-Ruby-Unified-API-Connect.png)
+![Office 365 Ruby Connect sample screenshot](https://raw.githubusercontent.com/OfficeDev/O365-Ruby-Microsoft-Graph-Connect/master/readme-images/O365-Ruby-Microsoft-Graph-Connect.png)
 
 ## Overview
 
-To call the unified API (preview), your Ruby app must complete the following tasks.
+To call Microsoft Graph, your Ruby app must complete the following tasks.
 
 1. [Register the application in Azure Active Directory](#register)
 2. [Redirect the browser to the sign-in page](#redirect)
@@ -15,12 +15,12 @@ To call the unified API (preview), your Ruby app must complete the following tas
 <a name="register"/>
 ## Register the application in Azure Active Directory
 
-Before you can start working with Office 365, you need to register your application on Azure AD and set permissions to use unified API services.
+Before you can start working with Office 365, you need to register your application on Azure AD and set permissions to use Microsoft Graph services.
 
 See [Register your web server app with the Azure Management Portal](https://msdn.microsoft.com/office/office365/HowTo/add-common-consent-manually#bk_RegisterServerApp) for instructions, keep in mind the following details.
 
-* Specify a route in your Ruby app as the **Sign-on URL** in step 6. In the case of the Connect sample, this is [`/auth/azureactivedirectory/callback`](https://github.com/OfficeDev/O365-Ruby-Unified-API-Connect/blob/master/app/controllers/pages_controller.rb#L38).
-* [Configure the **Delegated permissions**](https://github.com/OfficeDev/O365-Ruby-Unified-API-Connect/wiki/Grant-permissions-to-the-Connect-application-in-Azure) that your app requires. The Connect sample requires **Send mail as signed-in user** permission.
+* Specify a route in your Ruby app as the **Sign-on URL** in step 6. In the case of the Connect sample, this is [`/auth/azureactivedirectory/callback`](https://github.com/OfficeDev/O365-Ruby-Microsoft-Graph-Connect/blob/master/app/controllers/pages_controller.rb#L38).
+* [Configure the **Delegated permissions**](https://github.com/OfficeDev/O365-Ruby-Microsoft-Graph-Connect/wiki/Grant-permissions-to-the-Connect-application-in-Azure) that your app requires. The Connect sample requires **Send mail as signed-in user** permission.
 
 Take note of the following values in the **Configure** page of your Azure application.
 
@@ -35,12 +35,12 @@ You need these values as parameters in the OAuth flow in your app.
 
 Your app needs to redirect the browser to the sign-in page to get an authorization code and continue the OAuth flow.
 
-In the Connect sample, redirection is handled by the OmniAuth library. Our app just delegates execution to the [`/auth/azureactivedirectory`](https://github.com/OfficeDev/O365-Ruby-Unified-API-Connect/blob/master/app/controllers/pages_controller.rb#L30) route managed by OmniAuth.
+In the Connect sample, redirection is handled by the OmniAuth library. Our app just delegates execution to the [`/auth/azureactivedirectory`](https://github.com/OfficeDev/O365-Ruby-Microsoft-Graph-Connect/blob/master/app/controllers/pages_controller.rb#L30) route managed by OmniAuth.
 
 <a name="authcode"/>
 ## Receive an authorization code in your reply URL page
 
-After the user signs-in, the flow returns the browser to the reply URL in your app. Azure appends an authorization code to the query string. The Connect sample uses the [`/auth/azureactivedirectory/callback`](https://github.com/OfficeDev/O365-Ruby-Unified-API-Connect/blob/master/app/controllers/pages_controller.rb#L38) route for this purpose.
+After the user signs-in, the flow returns the browser to the reply URL in your app. Azure appends an authorization code to the query string. The Connect sample uses the [`/auth/azureactivedirectory/callback`](https://github.com/OfficeDev/O365-Ruby-Microsoft-Graph-Connect/blob/master/app/controllers/pages_controller.rb#L38) route for this purpose.
 
 The authorization code is provided in the `code` query string variable. The Connect sample saves the code to a local variable to use it later.
 
@@ -56,7 +56,7 @@ Once you have the authorization code, you can use it along the client ID, key, a
 > **Note:** <br />
 > The request must also specify a resource that we are trying to consume. In the case of unified API, the resource value is `https://graph.microsoft.com`.
 
-Again, the Connect sample delegates this task to the OmniAuth library. The [`acquire_access_token`](https://github.com/OfficeDev/O365-Ruby-Unified-API-Connect/blob/master/app/controllers/pages_controller.rb#L62) function calls the library and passes the authentication code saved in the previous section along with the reply URL, client ID, client secret and resource ID.
+Again, the Connect sample delegates this task to the OmniAuth library. The [`acquire_access_token`](https://github.com/OfficeDev/O365-Ruby-Microsoft-Graph-Connect/blob/master/app/controllers/pages_controller.rb#L62) function calls the library and passes the authentication code saved in the previous section along with the reply URL, client ID, client secret and resource ID.
 
 ```ruby
 def acquire_access_token(auth_code, reply_url)
@@ -76,7 +76,7 @@ end
 
 With an access token, your app can make authenticated requests to the unified API. Your app must provide the access token in the **Authorization** header of each request.
 
-The Connect sample sends an email using the **sendMail** endpoint in the unified API. The code is in the [`send_mail`](https://github.com/OfficeDev/O365-Ruby-Unified-API-Connect/blob/master/app/controllers/pages_controller.rb#L82) function. This is the code that shows how to send the access code in the Authorization header.
+The Connect sample sends an email using the **sendMail** endpoint in the unified API. The code is in the [`send_mail`](https://github.com/OfficeDev/O365-Ruby-Microsoft-Graph-Connect/blob/master/app/controllers/pages_controller.rb#L82) function. This is the code that shows how to send the access code in the Authorization header.
 
 ```ruby
 def send_mail
@@ -134,12 +134,12 @@ end
 ```
 
 > **Note:** <br />
-> The request must also send a **Content-Type** header with a value accepted by the unified API, for example, `application/json;odata.metadata=minimal;odata.streaming=true`.
+> The request must also send a **Content-Type** header with a value accepted by Microsoft Graph, for example, `application/json;odata.metadata=minimal;odata.streaming=true`.
 
-The unified API (preview) is a very powerful, unifiying API that can be used to interact with all kinds of Microsoft data. Check out the [API reference](https://msdn.microsoft.com/office/office365/howto/office-365-unified-api-reference) to explore what else you can accomplish with the unified API.
+Microsoft Graph is a very powerful, unifiying API that can be used to interact with all kinds of Microsoft data. Check out the [API reference](http://graph.microsoft.io) to explore what else you can accomplish with the unified API.
 
 ## Additional resources
 
--  [Office 365 Ruby Connect sample using unified API](https://github.com/OfficeDev/O365-Ruby-Unified-API-Connect)
+-  [Office 365 Ruby Connect sample using Microsoft Graph](https://github.com/OfficeDev/O365-Ruby-Microsoft-Graph-Connect)
 -  [Office Dev Center](http://dev.office.com) 
--  [Unified API (preview) reference](https://msdn.microsoft.com/office/office365/howto/office-365-unified-api-reference)
+-  [Microsoft Graph reference](https://msdn.microsoft.com/office/office365/howto/office-365-unified-api-reference)
